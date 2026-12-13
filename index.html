@@ -336,38 +336,42 @@ header > *, .paper-card > * { position: relative; z-index: 1; }
 <script>
 'use strict';
 
-const prompts = [
-  'Kāds bija tavs lielākais gada piedzīvojums?',
-  'Kas bija garšīgākais, ko šogad ēdi?',
-  'Nosauc dziesmu, kas tev atgādina šo gadu.',
-  'Ko tu šogad izmēģināji pirmo reizi?',
-  'Kurā vietā tu šogad labprāt būtu uzkavējies ilgāk?',
-  'Kas tevi šogad pārsteidza?',
-  'Kas šogad lika tev kārtīgi izsmieties?',
-  'Par kuru mazo uzvaru tu šogad priecājies?',
-  'Kuru dienu no šī gada tu labprāt piedzīvotu vēlreiz?',
-  'Ko šogad iemācījies no kāda cita?',
-  'Parādi ar vienu kustību, kāds tev bija šis gads.',
-  'Kam un par ko tu šogad gribētu pateikt paldies?',
-  'Kas bija tavs labākais šī gada atradums?',
-  'Kura spēle, grāmata vai filma tev šogad īpaši patika?',
-  'Ko šogad izdarīji, kaut sākumā par to šaubījies?',
-  'Kura smarža tev atgādina kādu brīdi no šī gada?',
-  'Kādu mazumiņu no šī gada gribi paņemt līdzi nākamajā?',
-  'Nosauc trīs vārdus, kas raksturo tavu gadu.',
-  'Kādu šī gada fotogrāfiju tu liktu gada albumā?',
-  'Kura kopā būšana šogad tev īpaši palikusi atmiņā?',
-  'Kāds bija tavs šī gada iecienītākais našķis?',
-  'Ja tavs gads būtu filma, kā tu to nosauktu?',
-  'Kurš brīdis šogad ļāva tev atvilkt elpu?',
-  'Ko nākamgad gribētu iemācīties vai izmēģināt?',
-  'Novēli kaut ko labu cilvēkam pa labi no tevis.',
-  'Kuru svētku tradīciju tu gribētu atkārtot vai sākt?',
-  'Kādu skaņu tu saisti ar šī gada labāko atmiņu?',
-  'Kāds kompliments vai labs vārds tev šogad palicis prātā?',
-  'Ja nākamajam gadam varētu uzdāvināt vienu lietu, kas tā būtu?',
-  'Pacel iedomātu krūzi un pasaki īsu tostu par šo gadu.'
+const yearPrompts = [
+  "Kāds bija tavs lielākais gada piedzīvojums?",
+  "Kas bija garšīgākais, ko šogad ēdi?",
+  "Nosauc dziesmu, kas tev atgādina šo gadu.",
+  "Ko tu šogad izmēģināji pirmo reizi?",
+  "Kas tevi šogad pārsteidza?",
+  "Kas šogad lika tev kārtīgi izsmieties?",
+  "Kuru dienu no šī gada tu labprāt piedzīvotu vēlreiz?",
+  "Ko šogad iemācījies no kāda cita?",
+  "Parādi ar vienu kustību, kāds tev bija šis gads.",
+  "Kam un par ko tu šogad gribētu pateikt paldies?",
+  "Kas bija tavs labākais šī gada atradums?",
+  "Kura spēle, grāmata vai filma tev šogad īpaši patika?",
+  "Nosauc trīs vārdus, kas raksturo tavu gadu.",
+  "Kādu šī gada fotogrāfiju tu liktu gada albumā?",
+  "Ko nākamgad gribētu iemācīties vai izmēģināt?"
 ];
+
+const christmasPrompts = [
+  "Kas tev Ziemassvētkos garšo vislabāk?",
+  "Kuru Ziemassvētku rotājumu tu liktu eglītē pirmo?",
+  "Kāda smarža tev visvairāk atgādina Ziemassvētkus?",
+  "Kuru ziemas vai Ziemassvētku dziesmu tu labprāt dzirdētu?",
+  "Kuru svētku filmu vai pasaku tu ieteiktu citiem?",
+  "Ja tu ceptu piparkūkas, kādu formu tu izvēlētos?",
+  "Kāda būtu tava sapņu eglīte?",
+  "Ja tu varētu Ziemassvētkos uzdāvināt kādam vienu labu darbu, ko tu izdarītu?",
+  "Kam tu šajos svētkos gribētu nosūtīt apsveikumu?",
+  "Kuru svētku tradīciju tu gribētu atkārtot vai sākt?",
+  "Ja tu varētu izdomāt jaunu eglītes rotājumu, kāds tas būtu?",
+  "Parādi ar kustībām kādu svētku nodarbi, lai pārējie to uzmin.",
+  "Ja sniegavīrs ierastos uz svētku vakariņām, ko tu viņam pasniegtu?",
+  "Nosauc trīs lietas, kas tev saistās ar Ziemassvētkiem.",
+  "Izsaki vienu svētku novēlējumu visiem pie galda."
+];
+const specialCount = 6;
 
 const get = id => document.getElementById(id);
 const draw = get('draw');
@@ -570,7 +574,7 @@ function animateMachine(result) {
 }
 
 let remaining = shuffle(numbers);
-let questions = shuffle(prompts);
+let questions = chooseQuestions();
 let specials = specialDraws();
 let activeDraw = null;
 let lastDraw = null;
@@ -578,8 +582,15 @@ const screenQuestion = get('screen-question');
 const screenHistory = get('screen-history');
 const previousBall = get('previous-ball');
 
+function chooseQuestions() {
+  const count = specialCount / 2;
+  const themes = [shuffle(yearPrompts).slice(0, count), shuffle(christmasPrompts).slice(0, count)];
+  if (Math.random() < 0.5) themes.reverse();
+  return themes[0].flatMap((prompt, index) => [prompt, themes[1][index]]).reverse();
+}
+
 function specialDraws() {
-  return new Set(Array.from({ length: 6 }, (_, index) => 3 + index * 12 + Math.floor(Math.random() * 9)));
+  return new Set(Array.from({ length: specialCount }, (_, index) => 3 + index * 12 + Math.floor(Math.random() * 9)));
 }
 
 function updateCounter() {
@@ -642,7 +653,7 @@ get('screen-draw').addEventListener('click', startDraw);
 reset.addEventListener('click', () => {
   if (!confirm('Sākt jaunu spēli un dzēst izlozēto skaitļu vēsturi?')) return;
   remaining = shuffle(numbers);
-  questions = shuffle(prompts);
+  questions = chooseQuestions();
   specials = specialDraws();
   history.replaceChildren();
   screenHistory.replaceChildren();
