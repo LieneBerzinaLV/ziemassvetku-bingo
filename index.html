@@ -717,8 +717,8 @@ get('card-form').addEventListener('submit', event => {
     let values;
     let key;
     do {
-      values = shuffle(numbers).slice(0, 24);
-      key = [...values].sort((a, b) => a - b).join(',');
+      values = shuffle(numbers).slice(0, 24).sort((a, b) => a - b);
+      key = values.join(',');
     } while (layouts.has(key));
     layouts.add(key);
     const card = document.createElement('article');
