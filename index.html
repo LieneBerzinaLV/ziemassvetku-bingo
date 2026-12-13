@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e1dbdb">
+<title>Ziemassvētku bingo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&amp;family=Oooh+Baby&amp;display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --vanilla: #e1dbdb;
+  --light-surface: #f9f6f6;
+  --holly: #6a161c;
+  --peacock: #0a3d3a;
+  --midnight: #0d1c20;
+  --rule: #0a3d3a45;
+  --muted: #0a3d3a;
+  font-family: system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; color: var(--midnight); background: var(--vanilla); }
+button, input { font: inherit; }
+button, summary { cursor: pointer; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--peacock); outline-offset: 4px; }
+button:disabled, button[aria-disabled="true"] { cursor: default; opacity: .53; }
+[hidden] { display: none !important; }
+.shell { width: min(1110px, calc(100% - 64px)); margin: 0 auto; padding: 48px 0 42px; }
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; padding-bottom: 25px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 9px; }
+h1, h2, p { margin: 0; }
+h1 { font: normal clamp(2.4rem, 5.7vw, 4.55rem)/.99 Georgia, serif; letter-spacing: -.062em; }
+.outline { color: inherit; background: transparent; padding: 9px 13px; border: 1px solid var(--rule); border-radius: 4px; }
+.outline:hover { background: #0a3d3a0d; }
+.play { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr); border: 1px solid var(--rule); }
+.machine-panel {
+  display: grid; place-items: center; min-width: 0; overflow: hidden;
+  position: relative; background: var(--vanilla);
+}
+.machine-art { width: 100%; }
+#machine { display: block; width: 100%; max-width: 1250px; aspect-ratio: 720 / 414; }
+.question-panel {
+  background: var(--light-surface);
+  min-height: 265px; padding: clamp(20px, 3vw, 33px); border-left: 1px solid var(--rule);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
+}
+.kicker { color: var(--muted); font-size: .73rem; font-weight: 680; letter-spacing: .095em; text-transform: uppercase; }
+#prompt { margin-top: 11px; font: normal clamp(1.7rem, 3.3vw, 2.5rem)/1.07 Georgia, serif; letter-spacing: -.035em; text-wrap: pretty; }
+#hint { margin-top: 11px; color: var(--muted); font-size: .91rem; line-height: 1.5; }
+.draw { width: 100%; color: var(--vanilla); background: var(--holly); border: 1px solid #e1dbdb4a; border-radius: 4px; padding: 12px 15px; font-weight: 650; }
+.draw:not([aria-disabled="true"]):hover { background: #812329; }
+.meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: .81rem; color: var(--muted); }
+.text-button { background: none; border: 0; padding: 6px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.card-tools, details, .history { margin-top: 20px; border-top: 1px solid var(--rule); padding-top: 16px; }
+.history h2, .card-tools h2 { font: normal 1.36rem Georgia, serif; }
+#history { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 10px 0 0; list-style: none; }
+#history:empty { display: none; }
+#empty-history { margin-top: 6px; color: var(--muted); font-size: .88rem; }
+#history li { display: grid; place-items: center; min-width: 33px; height: 33px; padding: 0 5px; background: var(--peacock); color: var(--vanilla); border-radius: 3px; font-size: .86rem; }
+#history li.special { background: var(--holly); }
+#history li:last-child { outline: 1px solid var(--peacock); outline-offset: 2px; }
+.card-tools { scroll-margin-top: 18px; }
+.card-tools p, details li { color: var(--muted); font-size: .92rem; line-height: 1.55; }
+.card-tools p { margin-top: 5px; }
+.card-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 13px; }
+.card-controls input { width: 64px; padding: 8px; border: 1px solid var(--rule); border-radius: 4px; color: var(--midnight); background: var(--light-surface); }
+summary { width: fit-content; }
+details ol { padding-left: 1.4rem; }
+#cards { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px; }
+#cards:empty { display: none; }
+.paper-card { color: var(--midnight); background: var(--vanilla); border: 1px solid var(--rule); padding: 12px; border-radius: 4px; break-inside: avoid; }
+.paper-card h3 { margin: 0 0 6px; font: normal 1.17rem Georgia, serif; }
+.paper-card p { margin: 0 0 8px; color: inherit; }
+.grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.cell { display: grid; place-items: center; min-height: 36px; border: 1px solid #887763; font-weight: 650; }
+.projector .shell { display: grid; place-items: center; width: 100%; min-height: 100dvh; padding: 0; }
+.projector .shell > :not(.play), .projector .question-panel { display: none; }
+.projector .play { display: contents; }
+.projector .machine-panel {
+  position: fixed; inset: 0; z-index: 1; background: var(--vanilla);
+  grid-template-rows: minmax(0, 1fr) auto auto;
+}
+.cell.free { font-size: .65rem; letter-spacing: .02em; background: #0a3d3a12; }
+.projector .machine-art {
+  grid-row: 1; height: 100%; min-height: 0;
+  display: grid; place-items: center; container-type: size;
+}
+.projector #machine { width: min(100cqw, calc(100cqh * 720 / 414)); max-width: none; }
+.previous-ball, .screen-question, .screen-history { display: none; }
+.projector .previous-ball {
+  display: grid; position: absolute; z-index: 1; top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left)); gap: 5px; justify-items: start;
+  color: var(--peacock); font-size: clamp(.72rem, 1.5vw, 1.1rem);
+}
+.previous-ball strong {
+  display: grid; place-items: center; width: clamp(42px, 6vw, 82px); aspect-ratio: 1;
+  border: 1px solid var(--rule); border-radius: 50%; background: var(--light-surface);
+  font-size: clamp(1.05rem, 3.2vw, 2.4rem); font-variant-numeric: tabular-nums;
+}
+.previous-ball.special strong { color: var(--vanilla); background: var(--holly); }
+.projector .screen-question {
+  display: block; grid-row: 2; align-self: start; max-width: min(86vw, 46ch);
+  color: var(--holly); font: normal clamp(1.28rem, min(5vw, 5dvh), 3.2rem)/1.13 Georgia, serif;
+  text-align: center; text-wrap: balance; padding: 3px 0 clamp(8px, 1.65dvh, 22px);
+}
+.projector .screen-history:not(:empty) {
+  grid-row: 3; display: grid; grid-template-columns: repeat(25, minmax(0, 1fr));
+  gap: clamp(2px, .42vw, 8px); width: min(94vw, 1300px); list-style: none;
+  padding: 0; margin: 0 0 max(10px, env(safe-area-inset-bottom));
+}
+.screen-history li {
+  display: grid; place-items: center; aspect-ratio: 1.27; border-radius: 3px;
+  background: #0a3d3a13; color: var(--peacock); font-size: clamp(.65rem, 1.65vw, 1.55rem);
+  font-weight: 650; font-variant-numeric: tabular-nums;
+}
+.screen-history li.special { color: var(--holly); background: #6a161c18; }
+.screen-history li:last-child { color: var(--vanilla); background: var(--peacock); }
+.screen-history li.special:last-child { background: var(--holly); }
+@media (max-width: 720px) {
+  .projector .screen-history:not(:empty) { grid-template-columns: repeat(15, minmax(0, 1fr)); }
+}
+.screen-controls {
+  position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
+  display: flex; gap: 7px;
+}
+.screen-controls button {
+  width: 44px; height: 44px; background: var(--vanilla); color: var(--peacock);
+  border: 1px solid var(--rule); border-radius: 4px; font-size: 1.5rem; line-height: 1;
+}
+@media (max-width: 740px) {
+  .shell { width: calc(100% - 28px); padding-top: 25px; }
+  header { align-items: flex-start; flex-direction: column; gap: 15px; padding-bottom: 17px; }
+  .play { grid-template-columns: 1fr; }
+  .question-panel { min-height: 0; border-left: 0; border-top: 1px solid var(--rule); }
+}
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body { min-height: auto; color: black; background: white; }
+  .shell { width: auto; margin: 0; padding: 0; }
+  header, .play, .history, details, .card-tools { display: none !important; }
+  #cards { margin: 0; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .paper-card { color: black; background: white; border: 1px solid black; padding: 4mm; }
+  .cell { min-height: 11mm; border-color: #444; }
+}
+@font-face {
+  font-family: MoonTime;
+  src: local('MoonTime'), local('Moon Time Regular'), local('MoonTime Regular'), local('Moontime Script');
+  font-display: swap;
+}
+:root {
+  --type-serif: 'Libre Baskerville', Georgia, serif;
+  --type-script: MoonTime, 'Oooh Baby', 'Segoe Script', cursive;
+  --paper: var(--vanilla);
+  --snow: radial-gradient(circle at 53.4% 52.9%, #fffdf8 1.6px, #fffdf800 calc(1.6px + .7px)),
+    radial-gradient(circle at 39.6% 37.3%, #fffdf8 2.9px, #fffdf800 calc(2.9px + .7px)),
+    radial-gradient(circle at 43.8% 45.4%, #fffdf8 2.4px, #fffdf800 calc(2.4px + .7px)),
+    radial-gradient(circle at 84.5% 34.2%, #fffdf8 1.6px, #fffdf800 calc(1.6px + .7px)),
+    radial-gradient(circle at 13.5% 22.9%, #fffdf8 2.5px, #fffdf800 calc(2.5px + .7px)),
+    radial-gradient(circle at 93.4% 53.5%, #fffdf8 1.2px, #fffdf800 calc(1.2px + .7px)),
+    radial-gradient(circle at 75.2% 56.9%, #fffdf8 3.5px, #fffdf800 calc(3.5px + .7px)),
+    radial-gradient(circle at 10.4% 8.4%, #fffdf8 1.9px, #fffdf800 calc(1.9px + .7px)),
+    radial-gradient(circle at 1.6% 50.9%, #fffdf8 1.0px, #fffdf800 calc(1.0px + .7px)),
+    radial-gradient(circle at 55.3% 67.3%, #fffdf8 2.2px, #fffdf800 calc(2.2px + .7px)),
+    radial-gradient(circle at 14.3% 26.3%, #fffdf8 0.9px, #fffdf800 calc(0.9px + .7px)),
+    radial-gradient(circle at 29.8% 72.2%, #fffdf8 2.9px, #fffdf800 calc(2.9px + .7px)),
+    radial-gradient(circle at 83.4% 84.9%, #fffdf8 3.0px, #fffdf800 calc(3.0px + .7px)),
+    radial-gradient(circle at 58.6% 12.6%, #fffdf8 2.9px, #fffdf800 calc(2.9px + .7px)),
+    radial-gradient(circle at 51.7% 59.5%, #fffdf8 1.6px, #fffdf800 calc(1.6px + .7px)),
+    radial-gradient(circle at 38.7% 6.1%, #fffdf8 3.3px, #fffdf800 calc(3.3px + .7px)),
+    radial-gradient(circle at 36.2% 67.5%, #fffdf8 3.0px, #fffdf800 calc(3.0px + .7px)),
+    radial-gradient(circle at 81.6% 95.0%, #fffdf8 2.6px, #fffdf800 calc(2.6px + .7px)),
+    radial-gradient(circle at 8.6% 21.1%, #fffdf8 0.9px, #fffdf800 calc(0.9px + .7px)),
+    radial-gradient(circle at 87.2% 74.6%, #fffdf8 2.1px, #fffdf800 calc(2.1px + .7px)),
+    radial-gradient(circle at 30.9% 16.2%, #fffdf8 1.2px, #fffdf800 calc(1.2px + .7px)),
+    radial-gradient(circle at 56.7% 40.7%, #fffdf8 2.3px, #fffdf800 calc(2.3px + .7px)),
+    radial-gradient(circle at 19.3% 89.6%, #fffdf8 3.0px, #fffdf800 calc(3.0px + .7px)),
+    radial-gradient(circle at 20.6% 70.6%, #fffdf8 1.3px, #fffdf800 calc(1.3px + .7px)),
+    radial-gradient(circle at 47.7% 96.5%, #fffdf8 1.2px, #fffdf800 calc(1.2px + .7px)),
+    radial-gradient(circle at 7.7% 62.8%, #fffdf8 1.2px, #fffdf800 calc(1.2px + .7px)),
+    radial-gradient(circle at 67.7% 80.8%, #fffdf8 2.3px, #fffdf800 calc(2.3px + .7px)),
+    radial-gradient(circle at 92.2% 33.8%, #fffdf8 1.3px, #fffdf800 calc(1.3px + .7px)),
+    radial-gradient(circle at 50.0% 92.7%, #fffdf8 2.1px, #fffdf800 calc(2.1px + .7px)),
+    radial-gradient(circle at 8.1% 42.0%, #fffdf8 3.5px, #fffdf800 calc(3.5px + .7px)),
+    radial-gradient(circle at 15.8% 5.0%, #fffdf8 2.0px, #fffdf800 calc(2.0px + .7px)),
+    radial-gradient(circle at 2.4% 56.6%, #fffdf8 1.3px, #fffdf800 calc(1.3px + .7px)),
+    radial-gradient(circle at 63.3% 6.4%, #fffdf8 1.9px, #fffdf800 calc(1.9px + .7px)),
+    radial-gradient(circle at 76.5% 46.8%, #fffdf8 1.8px, #fffdf800 calc(1.8px + .7px)),
+    radial-gradient(circle at 84.0% 51.0%, #fffdf8 1.4px, #fffdf800 calc(1.4px + .7px)),
+    radial-gradient(circle at 42.4% 11.6%, #fffdf8 3.1px, #fffdf800 calc(3.1px + .7px)),
+    radial-gradient(circle at 34.6% 36.5%, #fffdf8 1.6px, #fffdf800 calc(1.6px + .7px)),
+    radial-gradient(circle at 51.6% 40.6%, #fffdf8 1.9px, #fffdf800 calc(1.9px + .7px)),
+    radial-gradient(circle at 69.4% 14.4%, #fffdf8 3.4px, #fffdf800 calc(3.4px + .7px)),
+    radial-gradient(circle at 48.8% 63.1%, #fffdf8 3.1px, #fffdf800 calc(3.1px + .7px)),
+    radial-gradient(circle at 68.7% 22.1%, #fffdf8 2.4px, #fffdf800 calc(2.4px + .7px)),
+    radial-gradient(circle at 14.9% 49.7%, #fffdf8 2.1px, #fffdf800 calc(2.1px + .7px));
+}
+body { font-family: var(--type-serif); }
+.shell { padding-top: 25px; }
+header {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; justify-items: center; gap: 25px; padding: 40px 18px 22px;
+  border: 1px solid var(--rule); border-bottom: 0;
+  background: linear-gradient(var(--paper), var(--vanilla) 80%);
+}
+header::before, .paper-card::before, .projector .machine-panel::before {
+  content: ''; position: absolute; z-index: 0; inset: 0 0 auto; height: 75%;
+  pointer-events: none; background-image: var(--snow); background-size: 246px 125px;
+  mask-image: linear-gradient(#000 12%, #0009 52%, transparent 100%);
+}
+header > *, .paper-card > * { position: relative; z-index: 1; }
+.wordmark { display: grid; justify-items: center; text-align: center; margin: 0; gap: 3px; }
+.wordmark-script {
+  display: block; font: 400 clamp(2.4rem, 8.3vw, 6.1rem)/1.01 var(--type-script);
+  letter-spacing: normal; color: var(--holly);
+}
+.wordmark-serif {
+  display: block; font: 700 clamp(2rem, 6.7vw, 5rem)/1.04 var(--type-serif);
+  letter-spacing: .16em; text-indent: .16em; color: var(--peacock);
+}
+.toolbar { justify-content: center; }
+.outline { color: var(--peacock); border-color: #0a3d3a73; border-radius: 999px; }
+#prompt, .projector .screen-question, .history h2, .card-tools h2 { font-family: var(--type-serif); }
+.draw { border-radius: 999px; }
+#history li, .screen-history li { border-radius: 999px; }
+.projector .machine-panel { isolation: isolate; }
+.projector .machine-panel::before { height: 46%; }
+.projector .machine-panel > :is(.machine-art,.screen-history,.screen-question,.previous-ball,.screen-controls) {
+  position: relative; z-index: 1;
+}
+.projector .machine-panel > :is(.previous-ball,.screen-controls) { position: absolute; }
+#cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 238px), 1fr));
+  justify-items: center; gap: 17px;
+}
+.paper-card {
+  position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: center;
+  container-type: inline-size; width: min(100%, 342px); aspect-ratio: 0.715;
+  padding: clamp(14px, 2vw, 24px); border: 1px solid #6a161c42; border-radius: 0;
+  color: var(--midnight); background: var(--paper);
+  print-color-adjust: exact; -webkit-print-color-adjust: exact;
+}
+.paper-card::before { height: 64%; background-size: 148px 80px; }
+.paper-card .wordmark { gap: 2px; margin: 0 0 9cqw; }
+.paper-card .wordmark-script { font-size: 15.1cqw; line-height: 1.07; }
+.paper-card .wordmark-serif { font-size: 13.7cqw; }
+.paper-card .card-label {
+  margin: 5.5cqw 0 0; color: var(--peacock); text-align: center;
+  font-size: max(.61rem, 3.4cqw); letter-spacing: .035em;
+}
+.grid { gap: 2.1cqw; }
+.cell {
+  min-height: 0; aspect-ratio: 1; border: 1.4px solid var(--holly); border-radius: 50%;
+  color: var(--midnight); background: #fffdf9; font: 400 8.4cqw/1 var(--type-serif);
+  font-variant-numeric: tabular-nums;
+}
+.cell.free {
+  color: #fffdf9; background: var(--holly); font: 700 4.1cqw/1 var(--type-serif); letter-spacing: .018em;
+}
+@media (max-width: 740px) {
+  header { gap: 17px; padding: 29px 12px 16px; }
+}
+@media (max-width: 410px) {
+  .wordmark-script { font-size: 10vw; }
+}
+@media print {
+  .paper-card { padding: 5mm 7mm; width: 100%; }
+  #cards { gap: 7mm; grid-template-columns: 1fr 1fr; }
+  .cell { min-height: 0; }
+}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <h1 class="wordmark"><span class="wordmark-script">Ziemassvētku</span> <span class="wordmark-serif">BINGO</span></h1>
+    <div class="toolbar">
+      <button class="outline" type="button" id="open-screen">Lielais ekrāns</button>
+      <button class="outline" type="button" id="go-to-cards">Bingo kartītes</button>
+    </div>
+  </header>
+  <section class="play" aria-label="Bingo izloze">
+    <div class="machine-panel" id="screen-stage">
+      <div class="previous-ball" id="previous-ball" hidden>
+        <span>Iepriekšējā bumbiņa</span>
+        <strong id="previous-number"></strong>
+      </div>
+      <div class="machine-art"><canvas id="machine" role="img" aria-label="Bingo rats ar bumbiņām"></canvas></div>
+      <p class="screen-question" id="screen-question" aria-live="polite" hidden></p>
+      <ol class="screen-history" id="screen-history" aria-label="Visi skaitļi izlozes secībā"></ol>
+      <div class="screen-controls" id="screen-controls" hidden>
+        <button type="button" id="screen-draw" aria-label="Izlozēt bumbiņu" title="Izlozēt bumbiņu (atstarpes taustiņš)">▶</button>
+        <button type="button" id="close-screen" aria-label="Aizvērt lielo ekrānu" title="Aizvērt lielo ekrānu (Esc)">×</button>
+      </div>
+    </div>
+    <div class="question-panel">
+      <div aria-live="polite" aria-atomic="true">
+        <p class="kicker" id="number">Pirmā izloze</p>
+        <h2 id="prompt">Gatavi spēlēt?</h2>
+        <p id="hint">Atzīmē savā kartītē izlozētos skaitļus. Ik pa laikam izkritīs īpašā bumbiņa ar jautājumu vai uzdevumu.</p>
+      </div>
+      <div>
+        <button class="draw" type="button" id="draw">Izlozēt bumbiņu</button>
+        <div class="meta"><span id="counter">Izlozētas 0 no 75</span><button class="text-button" type="button" id="reset" disabled>Jauna spēle</button></div>
+      </div>
+    </div>
+  </section>
+  <section class="history" aria-labelledby="history-title">
+    <h2 id="history-title">Izlozētie skaitļi</h2>
+    <p id="empty-history">Te parādīsies skaitļi izlozes secībā.</p>
+    <ol id="history"></ol>
+  </section>
+  <section class="card-tools" id="card-tools" aria-labelledby="card-title">
+    <h2 id="card-title">Bingo kartītes drukai</h2>
+    <p>Izveido vienu 5 × 5 kartīti katram spēlētājam.</p>
+    <form class="card-controls" id="card-form">
+      <label for="quantity">Kartīšu skaits</label>
+      <input id="quantity" type="number" min="1" max="40" step="1" value="8" required>
+      <button class="outline" type="submit">Izveidot kartītes</button>
+      <button class="outline" type="button" id="print" hidden>Drukāt</button>
+      <button class="outline" type="button" id="download-pdf" hidden>Lejupielādēt PDF</button>
+      <span role="status" id="card-status"></span>
+    </form>
+  </section>
+  <section id="cards" aria-label="Izveidotās bingo kartītes"></section>
+  <details>
+    <summary>Kā spēlēt?</summary>
+    <ol>
+      <li>Katrs spēlētājs paņem vienu kartīti un jau spēles sākumā atzīmē brīvo vidus lauciņu «BINGO».</li>
+      <li>Atver «Lielais ekrāns», lai parādītu ratu, iepriekšējo bumbiņu, īpašos jautājumus un visus izkritušos skaitļus secībā. Bumbiņu izlozē ar ▶ vai atstarpes taustiņu. Atgriezies galvenajā skatā ar × vai Esc.</li>
+      <li>Atzīmē katru izlozēto skaitli, kas ir tavā kartītē. Sešas tumšsarkanās bumbiņas izlozē jautājumu vai uzdevumu. Ja šādas bumbiņas skaitlis ir tavā kartītē, vari dalīties ar atbildi vai izlaist uzdevumu.</li>
+      <li>Kad atzīmēti visi pieci lauciņi vienā rindā, kolonnā vai diagonālē, sauc «Bingo!». Vadītājs pārbauda skaitļus izlozes sarakstā. Varat turpināt līdz pilnai kartītei.</li>
+    </ol>
+  </details>
+</main>
+<script>
+'use strict';
+
+const prompts = [
+  'Kāds bija tavs lielākais gada piedzīvojums?',
+  'Kas bija garšīgākais, ko šogad ēdi?',
+  'Nosauc dziesmu, kas tev atgādina šo gadu.',
+  'Ko tu šogad izmēģināji pirmo reizi?',
+  'Kurā vietā tu šogad labprāt būtu uzkavējies ilgāk?',
+  'Kas tevi šogad pārsteidza?',
+  'Kas šogad lika tev kārtīgi izsmieties?',
+  'Par kuru mazo uzvaru tu šogad priecājies?',
+  'Kuru dienu no šī gada tu labprāt piedzīvotu vēlreiz?',
+  'Ko šogad iemācījies no kāda cita?',
+  'Parādi ar vienu kustību, kāds tev bija šis gads.',
+  'Kam un par ko tu šogad gribētu pateikt paldies?',
+  'Kas bija tavs labākais šī gada atradums?',
+  'Kura spēle, grāmata vai filma tev šogad īpaši patika?',
+  'Ko šogad izdarīji, kaut sākumā par to šaubījies?',
+  'Kura smarža tev atgādina kādu brīdi no šī gada?',
+  'Kādu mazumiņu no šī gada gribi paņemt līdzi nākamajā?',
+  'Nosauc trīs vārdus, kas raksturo tavu gadu.',
+  'Kādu šī gada fotogrāfiju tu liktu gada albumā?',
+  'Kura kopā būšana šogad tev īpaši palikusi atmiņā?',
+  'Kāds bija tavs šī gada iecienītākais našķis?',
+  'Ja tavs gads būtu filma, kā tu to nosauktu?',
+  'Kurš brīdis šogad ļāva tev atvilkt elpu?',
+  'Ko nākamgad gribētu iemācīties vai izmēģināt?',
+  'Novēli kaut ko labu cilvēkam pa labi no tevis.',
+  'Kuru svētku tradīciju tu gribētu atkārtot vai sākt?',
+  'Kādu skaņu tu saisti ar šī gada labāko atmiņu?',
+  'Kāds kompliments vai labs vārds tev šogad palicis prātā?',
+  'Ja nākamajam gadam varētu uzdāvināt vienu lietu, kas tā būtu?',
+  'Pacel iedomātu krūzi un pasaki īsu tostu par šo gadu.'
+];
+
+const get = id => document.getElementById(id);
+const draw = get('draw');
+const reset = get('reset');
+const history = get('history');
+const cards = get('cards');
+const print = get('print');
+const downloadPdf = get('download-pdf');
+const numbers = Array.from({ length: 75 }, (_, index) => index + 1);
+const initialHint = get('hint').textContent;
+
+function shuffle(values) {
+  const shuffled = [...values];
+  for (let index = shuffled.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]];
+  }
+  return shuffled;
+}
+
+
+const canvas = get('machine');
+const ctx = canvas.getContext('2d');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const frameWidth = 720;
+const frameHeight = 414;
+let rotor = 0.3;
+let animationId = 0;
+let machineState = null;
+let screenMode = false;
+let nativeFullscreen = false;
+
+function path(points, color, width = 1) {
+  ctx.beginPath();
+  points.forEach(([x, y], index) => {
+    if (index === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+function circle(x, y, radius, fill) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+
+function sphere(x, y, radius, color, label) {
+  const light = ctx.createRadialGradient(x - radius * 0.35, y - radius * 0.43, radius * 0.05, x, y, radius);
+  const tones = {
+    vanilla: ['#f9f6f6', '#e1dbdb', '#a69a9a'],
+    holly: ['#a65c60', '#6a161c', '#360d15'],
+    peacock: ['#51807a', '#0a3d3a', '#0d1c20']
+  }[color];
+  tones.forEach((tone, index) => light.addColorStop([0, 0.43, 1][index], tone));
+  circle(x, y, radius, light);
+  if (label === undefined) return;
+  ctx.fillStyle = color === 'vanilla' ? '#0d1c20' : '#e1dbdb';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 ' + Math.round(radius * 1.03) + 'px "Libre Baskerville", Georgia, serif';
+  ctx.fillText(label, x, y + radius * 0.045);
+}
+
+function strokeEllipse(x, y, rx, ry, color, width, rotation = 0) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, rotation, 0, Math.PI * 2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+const drum = { x: 302, y: 170, radius: 112 };
+
+function innerBalls(angle, spin, count) {
+  const balls = Math.min(12, count);
+  for (let index = 0; index < balls; index++) {
+    const row = Math.floor(index / 5);
+    const column = index % 5;
+    const phase = index * 2.4;
+    const x = drum.x + (column - 2) * 28 + row * 12 + Math.cos(phase + angle) * spin * 24;
+    const outline = Math.sqrt((drum.radius - 19) ** 2 - (x - drum.x) ** 2);
+    const lift = spin * (32 + Math.abs(Math.sin(phase + angle * 1.8)) * 78);
+    const y = drum.y + outline - row * 24 - lift;
+    const color = index % 5 === 3 ? 'holly' : index % 3 === 0 ? 'peacock' : 'vanilla';
+    sphere(x, y, 13 - row, color);
+  }
+}
+
+function paint(angle, spin = 0, count = numbers.length, result = null, progress = 1) {
+  ctx.clearRect(0, 0, frameWidth, frameHeight);
+  const { x, y, radius } = drum;
+  const line = '#0a3d3a';
+  const dim = 'rgba(10,61,58,.65)';
+
+  path([[193, 340], [407, 340]], dim, 2);
+  path([[261, 277], [227, 340]], dim, 2);
+  path([[343, 277], [373, 340]], dim, 2);
+  ctx.beginPath();
+  ctx.ellipse(x, y, radius, radius, 0, 0, Math.PI * 2);
+  const glass = ctx.createRadialGradient(x - 34, y - 48, 10, x, y, radius);
+  glass.addColorStop(0, '#f9f6f6');
+  glass.addColorStop(1, '#e1dbdb');
+  ctx.fillStyle = glass;
+  ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  const axis = angle * 0.6;
+  for (let index = 0; index < 3; index++) {
+    const r = 22 + index * 33;
+    strokeEllipse(x, y, r, radius - 4, 'rgba(10,61,58,.15)', 1, axis);
+  }
+  innerBalls(angle, spin, count);
+  ctx.restore();
+
+  strokeEllipse(x, y, radius, radius, dim, 2);
+  strokeEllipse(x, y, radius - 7, radius - 7, 'rgba(255,250,240,.9)', 1.4);
+  const handle = [x - 130, y];
+  const grip = [handle[0] + 25 * Math.sin(angle), handle[1] + 25 * Math.cos(angle)];
+  path([[x - radius, y], handle, grip], dim, 2.4);
+  circle(grip[0], grip[1], 4.3, line);
+
+  path([[384, 241], [468, 312], [544, 312]], dim, 2.4);
+  path([[398, 234], [473, 296], [544, 296]], dim, 1.4);
+  if (!result) return;
+
+  const travel = Math.min(1, progress / 0.76);
+  const roll = 1 - (1 - travel) ** 2;
+  const scale = Math.max(0, (progress - 0.52) / 0.48);
+  const ballRadius = 14 + (1 - (1 - scale) ** 2) * 43;
+  const ballX = 390 + roll * 124;
+  const ballY = 232 + Math.min(1, roll / 0.67) * 64 - ballRadius;
+  ctx.save();
+  ctx.translate(ballX, ballY);
+  ctx.rotate((travel - 1) * 5);
+  sphere(0, 0, ballRadius, result.special ? 'holly' : 'vanilla', result.number);
+  ctx.restore();
+}
+
+function resizeMachine() {
+  const size = canvas.getBoundingClientRect();
+  if (!size.width) return;
+  const pixelRatio = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(size.width * pixelRatio);
+  canvas.height = Math.round(size.height * pixelRatio);
+  ctx.setTransform(canvas.width / frameWidth, 0, 0, canvas.height / frameHeight, 0, 0);
+  if (!animationId) paint(rotor, 0, machineState?.remaining ?? numbers.length, machineState);
+}
+new ResizeObserver(resizeMachine).observe(canvas);
+resizeMachine();
+document.fonts?.ready.then(resizeMachine);
+
+function clearMachine() {
+  cancelAnimationFrame(animationId);
+  animationId = 0;
+  machineState = null;
+  rotor = 0.3;
+  paint(rotor);
+}
+
+
+function animateMachine(result) {
+  cancelAnimationFrame(animationId);
+  const start = performance.now();
+  const startAngle = rotor;
+  const spinDuration = 390;
+  const rollDuration = 310;
+  const stopAngle = startAngle + Math.PI * 2;
+
+  function frame(now) {
+    if (activeDraw !== result) return;
+    animationId = requestAnimationFrame(frame);
+    const elapsed = Math.max(0, now - start);
+    const turn = Math.min(1, elapsed / spinDuration);
+    rotor = startAngle + (stopAngle - startAngle) * (turn - Math.sin(turn * Math.PI * 2) / (Math.PI * 2));
+    const roll = Math.max(0, Math.min(1, (elapsed - spinDuration) / rollDuration));
+    const spin = Math.sin(Math.PI * turn) ** 0.7;
+    const releasing = elapsed >= spinDuration;
+    paint(rotor, spin, result.remaining + Number(!releasing), releasing ? result : null, roll);
+  }
+
+  function finish() {
+    cancelAnimationFrame(animationId);
+    animationId = 0;
+    rotor = stopAngle;
+    machineState = result;
+    reveal(result);
+    paint(rotor, 0, result.remaining, result);
+  }
+
+  if (reducedMotion.matches) finish();
+  else {
+    setTimeout(finish, spinDuration + rollDuration);
+    animationId = requestAnimationFrame(frame);
+  }
+}
+
+let remaining = shuffle(numbers);
+let questions = shuffle(prompts);
+let specials = specialDraws();
+let activeDraw = null;
+let lastDraw = null;
+const screenQuestion = get('screen-question');
+const screenHistory = get('screen-history');
+const previousBall = get('previous-ball');
+
+function specialDraws() {
+  return new Set(Array.from({ length: 6 }, (_, index) => 3 + index * 12 + Math.floor(Math.random() * 9)));
+}
+
+function updateCounter() {
+  get('counter').textContent = 'Izlozētas ' + history.childElementCount + ' no ' + numbers.length;
+}
+
+function reveal(result) {
+  activeDraw = null;
+  get('number').textContent = result.special ? 'Īpašā bumbiņa · ' + result.number : 'Izlozētā bumbiņa';
+  const question = result.special ? questions.pop() : '';
+  get('prompt').textContent = question || String(result.number);
+  screenQuestion.textContent = question;
+  screenQuestion.hidden = !question;
+  if (lastDraw) {
+    get('previous-number').textContent = lastDraw.number;
+    previousBall.classList.toggle('special', lastDraw.special);
+    previousBall.hidden = false;
+  }
+  lastDraw = result;
+  get('hint').textContent = result.special
+    ? 'Ja skaitlis ir tavā kartītē, atzīmē to. Ja vēlies, atbildi vai izpildi uzdevumu.'
+    : '';
+  get('hint').hidden = !result.special;
+  const item = document.createElement('li');
+  item.textContent = result.number;
+  if (result.special) item.className = 'special';
+  history.append(item);
+  screenHistory.append(item.cloneNode(true));
+  get('empty-history').hidden = true;
+  updateCounter();
+  reset.disabled = false;
+  setDrawBlocked(remaining.length === 0);
+  draw.textContent = remaining.length ? 'Izlozēt nākamo bumbiņu' : 'Visas bumbiņas izlozētas';
+  if (!remaining.length && !screenMode) reset.focus();
+}
+
+function setDrawBlocked(blocked) {
+  const value = String(blocked);
+  draw.setAttribute('aria-disabled', value);
+  get('screen-draw').setAttribute('aria-disabled', value);
+}
+
+function startDraw() {
+  if (activeDraw || !remaining.length) return;
+  setDrawBlocked(true);
+  reset.disabled = true;
+  draw.textContent = 'Izloze notiek…';
+  screenQuestion.hidden = true;
+  activeDraw = {
+    number: remaining.pop(),
+    special: specials.has(history.childElementCount + 1),
+    remaining: remaining.length
+  };
+  animateMachine(activeDraw);
+}
+
+draw.addEventListener('click', startDraw);
+get('screen-draw').addEventListener('click', startDraw);
+
+reset.addEventListener('click', () => {
+  if (!confirm('Sākt jaunu spēli un dzēst izlozēto skaitļu vēsturi?')) return;
+  remaining = shuffle(numbers);
+  questions = shuffle(prompts);
+  specials = specialDraws();
+  history.replaceChildren();
+  screenHistory.replaceChildren();
+  lastDraw = null;
+  previousBall.hidden = true;
+  screenQuestion.hidden = true;
+  screenQuestion.textContent = '';
+  clearMachine();
+  get('empty-history').hidden = false;
+  get('number').textContent = 'Pirmā izloze';
+  get('prompt').textContent = 'Gatavi spēlēt?';
+  get('hint').textContent = initialHint;
+  get('hint').hidden = false;
+  reset.disabled = true;
+  setDrawBlocked(false);
+  draw.textContent = 'Izlozēt bumbiņu';
+  updateCounter();
+  draw.focus();
+});
+
+const openScreen = get('open-screen');
+const screenDraw = get('screen-draw');
+const screenStage = get('screen-stage');
+const screenControls = get('screen-controls');
+
+function exitScreen() {
+  screenMode = false;
+  nativeFullscreen = false;
+  document.body.classList.remove('projector');
+  screenControls.hidden = true;
+  if (document.fullscreenElement === screenStage) document.exitFullscreen().catch(() => {});
+  openScreen.focus();
+}
+
+openScreen.addEventListener('click', () => {
+  screenMode = true;
+  document.body.classList.add('projector');
+  screenControls.hidden = false;
+  screenDraw.focus();
+  if (screenStage.requestFullscreen) {
+    screenStage.requestFullscreen().then(() => {
+      if (screenMode) nativeFullscreen = true;
+      else if (document.fullscreenElement === screenStage) document.exitFullscreen().catch(() => {});
+    }).catch(() => {});
+  }
+});
+
+get('close-screen').addEventListener('click', exitScreen);
+document.addEventListener('fullscreenchange', () => {
+  if (screenMode && nativeFullscreen && !document.fullscreenElement) exitScreen();
+});
+document.addEventListener('keydown', event => {
+  if (!screenMode) return;
+  if (event.key === 'Escape') {
+    exitScreen();
+  } else if (event.code === 'Space' && !event.repeat && event.target !== get('close-screen')) {
+    event.preventDefault();
+    startDraw();
+  }
+});
+get('go-to-cards').addEventListener('click', () => {
+  get('card-tools').scrollIntoView();
+  get('quantity').focus({ preventScroll: true });
+});
+
+get('card-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const quantity = get('quantity').valueAsNumber;
+  const layouts = new Set();
+  const batch = document.createDocumentFragment();
+  for (let index = 1; index <= quantity; index++) {
+    let values;
+    let key;
+    do {
+      values = shuffle(numbers).slice(0, 24);
+      key = [...values].sort((a, b) => a - b).join(',');
+    } while (layouts.has(key));
+    layouts.add(key);
+    const card = document.createElement('article');
+    card.className = 'paper-card';
+    const title = document.createElement('h3');
+    title.className = 'wordmark';
+    const script = document.createElement('span');
+    script.className = 'wordmark-script';
+    script.textContent = 'Ziemassvētku';
+    const serif = document.createElement('span');
+    serif.className = 'wordmark-serif';
+    serif.textContent = 'BINGO';
+    title.append(script, document.createTextNode(' '), serif);
+    const label = document.createElement('p');
+    label.className = 'card-label';
+    label.textContent = 'Kartīte Nr. ' + index;
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    values.splice(12, 0, 'BINGO');
+    for (const value of values) {
+      const cell = document.createElement('span');
+      cell.className = value === 'BINGO' ? 'cell free' : 'cell';
+      cell.textContent = value;
+      grid.append(cell);
+    }
+    card.append(title, grid, label);
+    batch.append(card);
+  }
+  cards.replaceChildren(batch);
+  print.hidden = false;
+  downloadPdf.hidden = false;
+  get('card-status').textContent = 'Kartītes gatavas.';
+});
+
+print.addEventListener('click', () => {
+  get('card-status').textContent = 'Ja drukāšanas logs neatveras, izvēlies «Lejupielādēt PDF».';
+  try {
+    window.print();
+  } catch {
+    downloadPdf.focus();
+  }
+});
+
+function renderCardPage(pageCards) {
+  const page = document.createElement('canvas');
+  page.width = 1240;
+  page.height = 1754;
+  const pen = page.getContext('2d');
+  const palette = getComputedStyle(document.documentElement);
+  const paper = palette.getPropertyValue('--vanilla').trim();
+  const holly = palette.getPropertyValue('--holly').trim();
+  const peacock = palette.getPropertyValue('--peacock').trim();
+  const ink = palette.getPropertyValue('--midnight').trim();
+  pen.fillStyle = '#fff';
+  pen.fillRect(0, 0, page.width, page.height);
+  pen.textAlign = 'center';
+  pen.textBaseline = 'middle';
+
+  pageCards.forEach((card, index) => {
+    const x = 70 + (index % 2) * 570;
+    const y = 110 + Math.floor(index / 2) * 795;
+    const width = 530;
+    const height = 750;
+    pen.fillStyle = paper;
+    pen.fillRect(x, y, width, height);
+    pen.strokeStyle = '#a99898';
+    pen.lineWidth = 1.5;
+    pen.strokeRect(x, y, width, height);
+
+    for (let flake = 0; flake < 180; flake++) {
+      const fall = ((flake * 47 + 7) % 181) / 181;
+      const flakeX = x + 5 + ((flake * 89 + 23) % 181) / 181 * (width - 10);
+      pen.fillStyle = 'rgba(255,253,248,' + (0.82 * (1 - fall)) + ')';
+      pen.beginPath();
+      pen.arc(flakeX, y + 6 + fall * 245, 0.9 + (flake * 17 % 7) / 2, 0, 2 * Math.PI);
+      pen.fill();
+    }
+
+    pen.fillStyle = holly;
+    pen.font = '63px MoonTime, "Oooh Baby", "Segoe Script", cursive';
+    pen.fillText('Ziemassvētku', x + width / 2, y + 95, 445);
+    pen.fillStyle = peacock;
+    pen.font = '700 59px "Libre Baskerville", Georgia, serif';
+    pen.fillText('B I N G O', x + width / 2, y + 161, 445);
+
+    Array.from(card.querySelectorAll('.cell'), cell => cell.textContent).forEach((value, slot) => {
+      const cx = x + 77 + (slot % 5) * 94;
+      const cy = y + 270 + Math.floor(slot / 5) * 94;
+      const free = value === 'BINGO';
+      pen.beginPath();
+      pen.arc(cx, cy, 42, 0, 2 * Math.PI);
+      pen.fillStyle = free ? holly : '#fffdf9';
+      pen.fill();
+      pen.strokeStyle = holly;
+      pen.lineWidth = 2.4;
+      pen.stroke();
+      pen.fillStyle = free ? '#fffdf9' : ink;
+      pen.font = free ? '700 17px "Libre Baskerville", Georgia, serif' : '36px "Libre Baskerville", Georgia, serif';
+      pen.fillText(value, cx, cy + 2, 76);
+    });
+
+    pen.fillStyle = peacock;
+    pen.font = '17px "Libre Baskerville", Georgia, serif';
+    pen.fillText(card.querySelector('.card-label').textContent, x + width / 2, y + 717);
+  });
+
+  return {
+    width: page.width,
+    height: page.height,
+    jpeg: Uint8Array.from(atob(page.toDataURL('image/jpeg', 0.92).split(',')[1]), value => value.charCodeAt(0))
+  };
+}
+
+function buildCardPdf(cardList) {
+  const pageCount = Math.ceil(cardList.length / 4);
+  const chunks = [];
+  const offsets = [0];
+  const encoder = new TextEncoder();
+  let byteLength = 0;
+
+  function append(value) {
+    const bytes = typeof value === 'string' ? encoder.encode(value) : value;
+    chunks.push(bytes);
+    byteLength += bytes.length;
+  }
+
+  function object(id, ...parts) {
+    offsets[id] = byteLength;
+    append(id + ' 0 obj\n');
+    parts.forEach(append);
+    append('\nendobj\n');
+  }
+
+  append('%PDF-1.4\n');
+  object(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  const pageRefs = Array.from({ length: pageCount }, (_, index) => (3 + index * 3) + ' 0 R');
+  object(2, '<< /Type /Pages /Count ' + pageCount + ' /Kids [' + pageRefs.join(' ') + '] >>');
+  const pageContent = 'q\n595.28 0 0 841.89 0 0 cm\n/CardSheet Do\nQ\n';
+
+  for (let index = 0; index < pageCount; index++) {
+    const id = 3 + index * 3;
+    const { width, height, jpeg } = renderCardPage(cardList.slice(index * 4, index * 4 + 4));
+    object(id, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /CardSheet ' +
+      (id + 1) + ' 0 R >> >> /Contents ' + (id + 2) + ' 0 R >>');
+    object(id + 1, '<< /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Width ' +
+      width + ' /Height ' + height + ' /Length ' + jpeg.length + ' >>\nstream\n', jpeg, '\nendstream');
+    object(id + 2, '<< /Length ' + pageContent.length + ' >>\nstream\n' + pageContent + 'endstream');
+  }
+
+  const xref = byteLength;
+  append('xref\n0 ' + offsets.length + '\n0000000000 65535 f \n');
+  offsets.slice(1).forEach(offset => append(String(offset).padStart(10, '0') + ' 00000 n \n'));
+  append('trailer\n<< /Size ' + offsets.length + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+
+downloadPdf.addEventListener('click', () => {
+  if (!cards.childElementCount) return;
+  try {
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(buildCardPdf(Array.from(cards.children)));
+    link.href = url;
+    link.download = 'ziemassvetku-bingo-kartites.pdf';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    get('card-status').textContent = 'Ja PDF lejupielāde nesākas, saglabā HTML failu un atver to pārlūkā.';
+  } catch {
+    get('card-status').textContent = 'PDF izveide neizdevās. Izmēģini drukāšanu no pārlūka.';
+  }
+});
+</script>
+</body>
+</html>
