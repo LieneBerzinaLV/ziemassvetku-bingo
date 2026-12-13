@@ -121,8 +121,6 @@ details ol { padding-left: 1.4rem; }
 @media (max-width: 720px) {
   .projector .screen-history:not(:empty) { grid-template-columns: repeat(15, minmax(0, 1fr)); }
 }
-#voice-toggle, #voice-preview { width: auto; padding: 0 9px; font-size: .75rem; }
-#voice-toggle[aria-pressed="true"] { background: var(--peacock); color: var(--vanilla); }
 .screen-controls {
   position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
   display: flex; gap: 7px;
@@ -292,8 +290,6 @@ header > *, .paper-card > * { position: relative; z-index: 1; }
       <p class="screen-question" id="screen-question" aria-live="polite" hidden></p>
       <ol class="screen-history" id="screen-history" aria-label="Visi skaitļi izlozes secībā"></ol>
       <div class="screen-controls" id="screen-controls" hidden>
-        <button type="button" id="voice-toggle" aria-pressed="false">Balss</button>
-        <button type="button" id="voice-preview">Paraugs</button>
         <button type="button" id="screen-draw" aria-label="Izlozēt bumbiņu" title="Izlozēt bumbiņu (atstarpes taustiņš)">▶</button>
         <button type="button" id="close-screen" aria-label="Iziet no pilnekrāna režīma" title="Iziet no pilnekrāna režīma (Esc)">×</button>
       </div>
@@ -614,7 +610,6 @@ function reveal(result) {
     previousBall.hidden = false;
   }
   lastDraw = result;
-  if (screenMode && voiceEnabled) speakBingo(question ? result.number + ". " + question : String(result.number));
   get('hint').textContent = result.special
     ? 'Ja skaitlis ir tavā kartītē, atzīmē to. Ja vēlies, atbildi vai izpildi uzdevumu.'
     : '';
@@ -684,45 +679,7 @@ const screenDraw = get('screen-draw');
 const screenStage = get('screen-stage');
 const screenControls = get('screen-controls');
 
-const voiceToggle = get('voice-toggle');
-const voicePreview = get('voice-preview');
-const speech = window.speechSynthesis;
-let voiceEnabled = false;
-
-function latvianVoice() {
-  return speech?.getVoices().find(voice => /^lv(?:[-_]|$)/i.test(voice.lang));
-}
-
-function refreshVoice() {
-  const available = Boolean(latvianVoice());
-  voiceToggle.disabled = !available;
-  voicePreview.disabled = !available;
-  voiceToggle.textContent = available ? 'Balss' : 'Nav LV balss';
-  voiceToggle.title = available ? 'Ieslēgt vai izslēgt nolasīšanu' : 'Šajā ierīcē pārlūkam nav pieejama latviešu balss';
-}
-
-function speakBingo(text) {
-  const voice = latvianVoice();
-  if (!voice) return;
-  speech.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.voice = voice;
-  utterance.lang = voice.lang;
-  speech.speak(utterance);
-}
-
-voiceToggle.addEventListener('click', () => {
-  voiceEnabled = !voiceEnabled;
-  voiceToggle.setAttribute('aria-pressed', String(voiceEnabled));
-  if (voiceEnabled) speakBingo('Balss ieslēgta.');
-  else speech?.cancel();
-});
-voicePreview.addEventListener('click', () => speakBingo('Divdesmit četri. Kas tev Ziemassvētkos garšo vislabāk?'));
-speech?.addEventListener('voiceschanged', refreshVoice);
-refreshVoice();
-
 function exitScreen() {
-  speech?.cancel();
   screenMode = false;
   nativeFullscreen = false;
   document.body.classList.remove('projector');
@@ -733,7 +690,6 @@ function exitScreen() {
 
 openScreen.addEventListener('click', () => {
   screenMode = true;
-  refreshVoice();
   document.body.classList.add('projector');
   screenControls.hidden = false;
   screenDraw.focus();
@@ -753,7 +709,7 @@ document.addEventListener('keydown', event => {
   if (!screenMode) return;
   if (event.key === 'Escape') {
     exitScreen();
-  } else if (event.code === 'Space' && !event.repeat && ![get('close-screen'), voiceToggle, voicePreview].includes(event.target)) {
+  } else if (event.code === 'Space' && !event.repeat && event.target !== get('close-screen')) {
     event.preventDefault();
     startDraw();
   }
